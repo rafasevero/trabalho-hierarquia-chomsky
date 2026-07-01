@@ -56,6 +56,7 @@ bool verificaAutomatoLinearmenteLimitado (AutomatoLinearmenteLimitado &a, string
     int passo = 1;
 
     while (true) {
+        cout << "---------------------------------------------------" << endl;
         cout << "Passo " << passo++ << " | Estado: " << estado << endl;
         imprimirFita(a);
 
@@ -164,7 +165,7 @@ bool verificaAutomatoLinearmenteLimitado (AutomatoLinearmenteLimitado &a, string
         }
 
         if (estado == a.estadoFinal) {
-            return true; // cadeia aceita
+            return true; 
         }
 
     }
