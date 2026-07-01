@@ -83,49 +83,69 @@ bool verificaAutomatoAPilha(string entrada, AutomatoPilha t) {
     pilha p;
     iniciaPilha(&p, t);
 
-    string estado = t.estados[0];  //0 = q0, 1 = q1
+    string estado = t.estados[0]; // q0
 
     for (int i = 0; i < entrada.length(); i++) {
 
         char c = entrada[i];
 
-        if(estado == t.estados[0]) {
-            if(c == t.alfabetoEntrada[0]) {
-                push(&p, t.alfabetoPilha[0]); //empilhando A
+        if (estado == t.estados[0]) {
+            if (c == t.alfabetoEntrada[0]) {
+                push(&p, t.alfabetoPilha[0]);
             }
-            else if (c == t.alfabetoEntrada[1]) {
-                if(!vaziaPilha(&p, t) && p.itens[p.topo - 1] == t.alfabetoPilha[0]) { //verifica se no topo da pilha, se existe um A alí, so pode remover se tiver um a alí
-                    pop(&p, t);
-                    estado = t.estados[1];
-                } 
-                else {
-                    return false;
-                }
+
+            else if (c == t.alfabetoEntrada[2]) {
+                estado = t.estados[1]; // só entra aqui se tiver pelo menos 1 c
             }
+
             else {
                 return false;
             }
         }
 
+        // q1 lendo 'c' (pelo menos um já foi lido)
         else if (estado == t.estados[1]) {
-            if(c == t.alfabetoEntrada[1]) {
-                if(!vaziaPilha(&p, t) && p.itens[p.topo - 1] == t.alfabetoPilha[0]) {
+            if (c == t.alfabetoEntrada[2]) {
+                // continua nos c
+            }
+
+            else if (c == t.alfabetoEntrada[1]) {
+                if (!vaziaPilha(&p, t) && p.itens[p.topo - 1] == t.alfabetoPilha[0]) {
                     pop(&p, t);
-                } 
+                    estado = t.estados[2];
+                }
                 else {
                     return false;
                 }
             }
+
             else {
                 return false;
             }
         }
-        cout << "Lendo: " << c << endl;
+
+        // lendo 'b'
+        else if (estado == t.estados[2]) {
+            if (c == 'b') {
+                if (!vaziaPilha(&p, t) && p.itens[p.topo - 1] == t.alfabetoPilha[0]) {
+                    pop(&p, t);
+                }
+                else {
+                    return false;
+                }
+            }
+
+            else {
+                return false;
+            }
+        }
+
+        cout << "Lendo..." << c << endl;
         imprimePilha(&p, t);
     }
 
-    //aceita so se sobrou o Z
-    if(p.topo == 1 && p.itens[0] == t.simboloInicialPilha) {
+    //  aceita se passou por q1, teve pelo menos 1 c e pilha zerou
+    if (estado == t.estados[2] && p.topo == 1 && p.itens[0] == t.simboloInicialPilha) {
         return true;
     }
 

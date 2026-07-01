@@ -2,10 +2,10 @@
 using namespace std;
 
 struct AutomatoLinearmenteLimitado {
-    string estados[5] = {"q0", "q1", "q2", "q3","qf"};
+    string estados[6] = {"q0", "q1", "q2", "q3", "q4", "qf"};
     char alfabetoEntrada[3] = {'a', 'b','c'};
     string estadoInicial = estados[0];
-    string estadoFinal = estados[3];
+    string estadoFinal = estados[5];
     char fita[102];
     int tamanhofita;
     int cabecote;
@@ -26,12 +26,12 @@ void montarFita (AutomatoLinearmenteLimitado &a, string entrada) {
 
     a.fita[entrada.length() + 1] = a.bordaDir;
     a.tamanhofita = entrada.length() + 2;
-    a.cabecote = 1;
+    a.cabecote = 0;
 
 }
 
 void imprimirFita (AutomatoLinearmenteLimitado &a) {
-    cout << "Fita:  ";
+    cout << "Fita:     ";
     for (int i = 0; i < a.tamanhofita; i++) {
         cout << "| " << a.fita[i] << " ";
     }
@@ -40,12 +40,11 @@ void imprimirFita (AutomatoLinearmenteLimitado &a) {
     cout << "Cabecote: ";
     for (int i = 0; i < a.tamanhofita; i++) {
         if (i == a.cabecote) {
-            cout << "  ^  ";
+            cout << "  ^ ";
         } 
         else {
-            cout << "     ";
+            cout << "    ";
         }
-
     }
     cout << endl;
 }
@@ -54,85 +53,119 @@ void imprimirFita (AutomatoLinearmenteLimitado &a) {
 bool verificaAutomatoLinearmenteLimitado (AutomatoLinearmenteLimitado &a, string entrada) {
     montarFita(a, entrada);
     string estado = a.estadoInicial;
+    int passo = 1;
 
     while (true) {
+        cout << "Passo " << passo++ << " | Estado: " << estado << endl;
         imprimirFita(a);
 
-        char simbolo = a.fita[a.cabecote];
+        if (estado == a.estadoFinal) {
+            return true;
+        }   
 
-        if (a.cabecote <= 0 or a.cabecote >= a.tamanhofita - 1){
+        
+        if (a.cabecote < 0 or a.cabecote >= a.tamanhofita){
             cout << "Cabecote esta fora dos limites! Rejeitado " << endl;
             return false;
-        }
+        }        
+        
+        char simbolo = a.fita[a.cabecote];
 
-        if (estado == a.estadoInicial){ //q0 
-            if (simbolo == a.alfabetoEntrada[0]) { // 'a'
-                a.fita[a.cabecote] = a.marcado;
+        if (estado == a.estadoInicial) {
+            if (simbolo == a.bordaEsq) {
+                cout << "Transicao: (q0 , <) -> (q1, direita)" << endl;
                 a.cabecote++;
-                estado = a.estados[1]; // q1
-            }
-            else if (simbolo == a.marcado) { // X
-                a.cabecote++;
-            }
-            else if (simbolo == a.bordaDir) {
-                estado = a.estadoFinal;
-            }
-            else {
-                cout << "REJEITADO " << endl;
-                return false;
-            }
-        } 
-
-        else if (estado == a.estados[1]) { //q1
-            if (simbolo == a.alfabetoEntrada[0] or simbolo == a.marcado) { // 'a' ou X
-                a.cabecote++;
-            }
-            //    string estados[5] = {"q0", "q1", "q2", "q3","qf"};
-            else if (simbolo == a.alfabetoEntrada[1]) { // 'b'
-                a.fita[a.cabecote] = a.marcado;
-                a.cabecote++;
-                estado = a.estados[2];
-            }
-            else {
-                cout << "REJEITADO " << endl;
+                estado = a.estados[1];//q1
+            } else {
+                cout << "REJEITADO" << endl;
                 return false;
             }
         }
 
         //    char alfabetoEntrada[3] = {'a', 'b','c'};
 
-        else if (estado == a.estados[2]) {
-            if (simbolo == a.alfabetoEntrada[1] or simbolo == a.marcado) {
+        else if (estado == a.estados[1]) { //q1
+            if (simbolo == a.alfabetoEntrada[0]) {
+                cout << "Transicao: (q1, a) -> (q2, marca X, direita) " << endl;
+                a.fita[a.cabecote] = a.marcado;
+                a.cabecote++;
+                estado = a.estados[2];//q2
+            }
+            else if (simbolo == a.marcado) {
+                cout << "Transicao: (q1, X) -> (q1, direita) " << endl;
                 a.cabecote++;
             }
-            else if (simbolo == a.alfabetoEntrada[2]) {
+            else if ( simbolo == a.bordaDir) {
+                cout << "Transicao: (q1, >) -> (qf, aceita) " << endl;
+                estado = a.estadoFinal;  
+            } 
+            else {
+                cout << "REJEITADA " << endl;
+                return false;
+            }
+        }
+
+        else if (estado == a.estados[2]) { //q2
+            if (simbolo == a.alfabetoEntrada[1]) {
+                cout << "Transicao: (q2, b) -> (q3, marca X, direita)" << endl;
                 a.fita[a.cabecote] = a.marcado;
-                a.cabecote--;
-                estado = a.estados[3];
+                a.cabecote++;
+                estado = a.estados[3]; //q3
+            }
+            else if (simbolo == a.marcado) {
+                cout << "Transicao: (q2, X) -> (q2, direita)" << endl;
+                a.cabecote++;
+            }
+            else if (simbolo == a.alfabetoEntrada[0]) { 
+                cout << "Transicao: (q2, a) -> (q2, direita)" << endl;
+                a.cabecote++;
             }
             else {
-                cout << " REJEITADA " << endl;
+                cout << "REJEITADA " << endl;
                 return false;
             }
         }
 
         else if (estado == a.estados[3]) {
-            if (simbolo == a.marcado or simbolo == a.alfabetoEntrada[1]) {
+            if (simbolo == a.alfabetoEntrada[2]) {
+                cout << "Transicao: (q3, c) -> (q4, marca X, esquerda) " << endl;
+                a.fita[a.cabecote] = a.marcado;
                 a.cabecote--;
+                estado = a.estados[4];//q4
             }
-
-            else if (simbolo == a.alfabetoEntrada[0]) {
+            else if (simbolo == a.marcado) {
+                cout << "Transicao: (q3, X) -> (q3, direita) " << endl;
                 a.cabecote++;
-                estado = a.estadoInicial;
+            }
+            else if (simbolo == a.alfabetoEntrada[0] || simbolo == a.alfabetoEntrada[1]) { // 'a' e 'b'
+                cout << "Transicao: (q3, " << simbolo << ") -> (q3, direita)" << endl;
+                a.cabecote++;
             }
             else {
-                cout << "REJEITA " << endl;
+                cout << "REJEITADA" << endl;
+                return false;
+            }
+        }
+
+        else if (estado == a.estados[4]) {
+            if (simbolo == a.alfabetoEntrada[0] or simbolo == a.alfabetoEntrada[1] or simbolo == a.marcado) {
+                cout << "Transicao: (q4, " << simbolo << ") -> (q4, esquerda) "  << endl;
+                a.cabecote--;
+            }
+            else if ( simbolo == a.bordaEsq) {
+                cout << "Transicao: (q4, <) -> (q1, direita) " << endl;
+                a.cabecote++;
+                estado = a.estados[1];
+            }
+            else {
+                cout << "REJEITADA" << endl;
                 return false;
             }
         }
 
         if (estado == a.estadoFinal) {
-            return true ;
+            return true; // cadeia aceita
         }
+
     }
 }

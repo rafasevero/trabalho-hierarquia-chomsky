@@ -31,12 +31,12 @@ int main() {
     
     cadeia = entrada_cadeia();
 
-    do {
+    do { 
         cout << "\nAS LINGUAGENS DE CADA NIVEL DA HIERARQUIA SAO: " << endl;
-        cout << "3 - NIVEL 3 (AUTOMATO FINITO): (ab | c*)" << endl;
-        cout << "2 - NIVEL 2 (AUTOMATO A PILHA): a^n b^n" << endl;
-        cout << "1 - NIVEL 1 (AUTOMATO LINEARMENTE LIMITADO): a^n b^n c^n" << endl;
-        cout << "0 - NIVEL 0 (MAQUINA DE TURING): a^n b^n" << endl;
+        cout << "3 - NIVEL 3 (AUTOMATO FINITO): (AB | C*)" << endl;
+        cout << "2 - NIVEL 2 (AUTOMATO A PILHA): A^n C+ B^n" << endl;
+        cout << "1 - NIVEL 1 (AUTOMATO LINEARMENTE LIMITADO): A^n B^n C^n" << endl;
+        cout << "0 - NIVEL 0 (MAQUINA DE TURING): A^n B^n" << endl;
         cout << "4 - SAIR DO PROGRAMA" << endl;
         cout << "---------------------------------------------------" << endl;
         cout << "INSIRA QUAL NIVEL DE HIERARQUIA VOCE QUER VERIFICAR: ";
